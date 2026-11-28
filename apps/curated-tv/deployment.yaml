@@ -27,7 +27,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: curated-tv
-          image: ghcr.io/erix/curated-tv:e89fe92cda16fbb1f72216c216c276db99f4ffe3@sha256:9a936a410cb174fa03dadf04bc6c27732387ed13ed5e34f12e086d77ecaf125e
+          image: ghcr.io/erix/curated-tv:b501c6f52abbaae2c3580dab12e25d8922317398@sha256:0933b1f751b6c843f2a148e5c30024fe197239d79f048b19079807949b280e07
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -36,33 +36,31 @@ spec:
           env:
             - name: PUBLIC_BASE_URL
               value: https://curated-tv.erix-homelab.site
-            # Secret keys below are optional so this image (which does not
-            # read them yet) can start before the SealedSecret exists.
-            # After curated-tv #4 lands they become required.
+            # Required by the Google sign-in image (curated-tv #35). Missing
+            # or empty values exit 1 before listen, so these secret refs are
+            # no longer optional.
             - name: GOOGLE_OAUTH_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: curated-tv
                   key: GOOGLE_OAUTH_CLIENT_ID
-                  optional: true
             - name: GOOGLE_OAUTH_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: curated-tv
                   key: GOOGLE_OAUTH_CLIENT_SECRET
-                  optional: true
             - name: TOKEN_ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
                   name: curated-tv
                   key: TOKEN_ENCRYPTION_KEY
-                  optional: true
+            # REPLACE BEFORE MERGE: Erik's numeric Google account `sub`
+            # (OpenID subject). Not a secret. An empty or missing value
+            # crash-loops the new image. This placeholder is non-empty so a
+            # mistaken merge would still boot, but every sign-in would be
+            # rejected until it is replaced with the real sub.
             - name: ALLOWED_GOOGLE_SUB
-              valueFrom:
-                secretKeyRef:
-                  name: curated-tv
-                  key: ALLOWED_GOOGLE_SUB
-                  optional: true
+              value: REPLACE_ME_BEFORE_MERGE
           volumeMounts:
             - name: data
               mountPath: /data
