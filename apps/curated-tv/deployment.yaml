@@ -54,13 +54,11 @@ spec:
                 secretKeyRef:
                   name: curated-tv
                   key: TOKEN_ENCRYPTION_KEY
-            # REPLACE BEFORE MERGE: Erik's numeric Google account `sub`
-            # (OpenID subject). Not a secret. An empty or missing value
-            # crash-loops the new image. This placeholder is non-empty so a
-            # mistaken merge would still boot, but every sign-in would be
-            # rejected until it is replaced with the real sub.
+            # Erik's numeric Google account `sub` (OpenID subject).
+            # Plain env var, not a secret. Required at start by the
+            # Google sign-in image (empty or missing values exit 1).
             - name: ALLOWED_GOOGLE_SUB
-              value: REPLACE_ME_BEFORE_MERGE
+              value: "112713787046871533748"
           volumeMounts:
             - name: data
               mountPath: /data
