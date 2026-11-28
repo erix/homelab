@@ -27,7 +27,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: curated-tv
-          image: ghcr.io/erix/curated-tv:3732020f699e4183f09ed6239df59dd6e7599df7@sha256:097f8e3711a722394ae1844fefb10b6011509bccc36b78c38736439a0652b77d
+          image: ghcr.io/erix/curated-tv:35726739d914a79d204fae85bb868c23c1e7468b@sha256:16952928594b0e18116e502e881663e2f30721b4ef2f2151c13828f5d065cf71
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
