@@ -11,7 +11,8 @@ metadata:
     app: wine-tracker
 spec:
   replicas: 1
-  # One SQLite database on a RWO volume: two processes must never open it.
+  # One writer (wine-tracker) on a RWO volume. The wine-api sidecar opens
+  # the same SQLite file read-only from this pod.
   strategy:
     type: Recreate
   selector:
@@ -101,9 +102,73 @@ spec:
             runAsNonRoot: true
             runAsUser: 1000
             runAsGroup: 1000
+
+        - name: wine-api
+          image: python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "/app/server.py"]
+          ports:
+            - name: api
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DB_PATH
+              value: /data/wine-tracker/wine.db
+            - name: WINE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: wine-tracker
+                  key: WINE_API_TOKEN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: wine-api
+              mountPath: /app
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /health
+              port: api
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: api
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: api
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: wine-tracker-data
+        - name: wine-api
+          configMap:
+            name: wine-api
+            defaultMode: 0444
         - name: tmp
           emptyDir: {}
