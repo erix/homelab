@@ -42,6 +42,7 @@ resources:
   - ibeam.yaml
   - splitbot.yaml
   - watchlist-sync.yaml
+  - wine-tracker.yaml
   - trading-dashboard.yaml
   - subscription-tracker.yaml
   - hello-confidence-website.yaml

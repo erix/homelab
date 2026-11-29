@@ -1,0 +1,98 @@
+# Wine Tracker standalone (https://github.com/xenofex7/ha-wine-tracker).
+# Public image ghcr.io/xenofex7/wine-tracker, pinned to the 1.11.0 linux/amd64
+# digest (node-01 is amd64). The image listens on 5050 and writes SQLite plus
+# uploads under DATA_DIR=/data/wine-tracker.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wine-tracker
+  namespace: wine-tracker
+  labels:
+    app: wine-tracker
+spec:
+  replicas: 1
+  # One SQLite database on a RWO volume: two processes must never open it.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wine-tracker
+  template:
+    metadata:
+      labels:
+        app: wine-tracker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: wine-tracker
+          image: ghcr.io/xenofex7/wine-tracker:1.11.0@sha256:9ac9d5cf13c920982d0a487a749f838027d24ee1380f0cb9f1b14cdf24d38fc5
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5050
+              protocol: TCP
+          env:
+            - name: AUTH_ENABLED
+              value: "true"
+            - name: CURRENCY
+              value: EUR
+            - name: USERS
+              valueFrom:
+                secretKeyRef:
+                  name: wine-tracker
+                  key: USERS
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: wine-tracker
+                  key: SECRET_KEY
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          # /login is auth-exempt and returns 200 with the login page.
+          # There is no dedicated health endpoint in 1.11.0.
+          startupProbe:
+            httpGet:
+              path: /login
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /login
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wine-tracker-data
+        - name: tmp
+          emptyDir: {}

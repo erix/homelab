@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: wine-tracker
+  namespace: wine-tracker
+  labels:
+    app: wine-tracker
+spec:
+  type: ClusterIP
+  selector:
+    app: wine-tracker
+  ports:
+    - name: http
+      port: 5050
+      targetPort: http
+      protocol: TCP
