@@ -23,6 +23,8 @@ spec:
       labels:
         app: wine-tracker
     spec:
+      imagePullSecrets:
+        - name: ghcr-credentials
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -104,9 +106,10 @@ spec:
             runAsGroup: 1000
 
         - name: wine-api
-          image: python:3.12-slim@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217
+          # Built from private repo erix/wine-api (tag = commit SHA), pinned
+          # to the OCI index digest. Pulled with ghcr-credentials.
+          image: ghcr.io/erix/wine-api:1df13caefb75d8cf309de62d3871197b60a68f1a@sha256:1d1778fcd0fd6aeac1c9a72aca3c08beb4bb66e655f086ab1fef8a1bd7013523
           imagePullPolicy: IfNotPresent
-          command: ["python3", "/app/server.py"]
           ports:
             - name: api
               containerPort: 8080
@@ -133,9 +136,6 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
-            - name: wine-api
-              mountPath: /app
-              readOnly: true
             - name: tmp
               mountPath: /tmp
           startupProbe:
@@ -175,9 +175,5 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: wine-tracker-data
-        - name: wine-api
-          configMap:
-            name: wine-api
-            defaultMode: 0444
         - name: tmp
           emptyDir: {}
