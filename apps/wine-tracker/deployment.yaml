@@ -40,6 +40,8 @@ spec:
               value: "true"
             - name: CURRENCY
               value: EUR
+            - name: LANGUAGE
+              value: en
             - name: USERS
               valueFrom:
                 secretKeyRef:
