@@ -42,6 +42,15 @@ spec:
               value: EUR
             - name: LANGUAGE
               value: en
+            - name: AI_PROVIDER
+              value: openrouter
+            - name: OPENROUTER_MODEL
+              value: google/gemini-3.8-flash
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: wine-tracker
+                  key: OPENROUTER_API_KEY
             - name: USERS
               valueFrom:
                 secretKeyRef:
