@@ -6,4 +6,10 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+  - ingress-api.yaml
   - wine-tracker-sealed.yaml
+configMapGenerator:
+  - name: wine-api
+    namespace: wine-tracker
+    files:
+      - server.py=wine-api/server.py
