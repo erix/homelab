@@ -11,8 +11,8 @@ metadata:
     app: wine-tracker
 spec:
   replicas: 1
-  # One writer (wine-tracker) on a RWO volume. The wine-api sidecar opens
-  # the same SQLite file read-only from this pod.
+  # One writer (wine-tracker) on a RWO volume. The wine-api sidecar reads
+  # the same SQLite file and proxies writes into the app on localhost:5050.
   strategy:
     type: Recreate
   selector:
@@ -121,6 +121,15 @@ spec:
                 secretKeyRef:
                   name: wine-tracker
                   key: WINE_API_TOKEN
+            - name: APP_BASE_URL
+              value: http://127.0.0.1:5050
+            - name: SOMMELIER_USERNAME
+              value: sommelier
+            - name: SOMMELIER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wine-tracker
+                  key: SOMMELIER_PASSWORD
           volumeMounts:
             - name: data
               mountPath: /data
@@ -153,9 +162,9 @@ spec:
           resources:
             requests:
               cpu: 20m
-              memory: 64Mi
+              memory: 96Mi
             limits:
-              memory: 128Mi
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
