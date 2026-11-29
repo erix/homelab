@@ -1,0 +1,17 @@
+# SQLite database and uploaded label photos on local-path (RWO, node-local).
+# A nightly backup is a follow-up: it needs a TrueNAS folder owned 1000:1000
+# before the first run (see curated-tv/shelfarr backup.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wine-tracker-data
+  namespace: wine-tracker
+  labels:
+    app: wine-tracker
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
