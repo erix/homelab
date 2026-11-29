@@ -1,4 +1,4 @@
-# Public hostname for the read-only sidecar. Cloudflare Tunnel (splitbot)
+# Public hostname for the sidecar API. Cloudflare Tunnel (splitbot)
 # should forward wine-api.erix-homelab.site to Traefik :80; this Ingress
 # listens on the web entrypoint only, like splitbot. The UI Ingress at
 # wine.erix-homelab.site is unchanged and stays LAN/Tailscale only.
@@ -31,6 +31,13 @@ spec:
                 port:
                   name: api
           - path: /timeline
+            pathType: Prefix
+            backend:
+              service:
+                name: wine-tracker
+                port:
+                  name: api
+          - path: /analyze-label
             pathType: Prefix
             backend:
               service:
