@@ -17,26 +17,8 @@ spec:
     metadata:
       labels:
         app: z2m
-      annotations:
-        checksum/fp300-converter: "bcfba2054a82ed3e731ad9502b1010c3610bd20ce16f043b7a6e40f6611917b0"
     spec:
       # nodeSelector removed - new cluster has single node k3s-node-01
-      initContainers:
-      - name: install-fp300-converter
-        image: koenkk/zigbee2mqtt:2.14.3@sha256:fb4a6b0f6868ad1cd6a9996479802b2420e599c3463b62bbff8c8cd9a908f43a
-        imagePullPolicy: IfNotPresent
-        command:
-          - sh
-          - -c
-          - |
-            mkdir -p /app/data/external_converters
-            cp /converter/fp300-reporting.mjs /app/data/external_converters/fp300-reporting.mjs
-        volumeMounts:
-          - name: z2m-data
-            mountPath: /app/data
-          - name: fp300-converter
-            mountPath: /converter
-            readOnly: true
       containers:
       - name: z2m
         image: koenkk/zigbee2mqtt:2.14.3@sha256:fb4a6b0f6868ad1cd6a9996479802b2420e599c3463b62bbff8c8cd9a908f43a
@@ -75,6 +57,3 @@ spec:
         - name: ttyacm
           hostPath:
             path: /dev/ttyUSB0
-        - name: fp300-converter
-          configMap:
-            name: z2m-fp300-converter
