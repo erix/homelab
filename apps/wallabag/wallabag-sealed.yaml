@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: wallabag
+  namespace: wallabag
+spec:
+  encryptedData:
+    SYMFONY__ENV__SECRET: AgCuOQWDtGEu7DSL9bUzz61Wr0g926ACZcZCgzW3HbzzODQf/pQIoNHuFtX4HmsLVxG8/hOBdV8AzmZLgBijNWzDlHYZ4x0thL1icH2PQQMDrYW39bcbyx6zY4qDqvt/bOnzlk0yKVArOXCMMHE2KeiQoi3GtWj2g7mSrQ2LKXQ9uWV5CcDz9VbIeCOSvHOF6XamVdLIQ5VRLTT3fEgw6hdC0zKWT+FLfSOmnrBcEsntK6jFR12ZucD2lW7gpgr6onLz5tO/lfBqLJ4SQnBuQbbySvDEJLf+UHgrEtiS+ALWsWLwA6s/rSUNBUaQSsTusuY/g7GsBAHIooftRw4kQxzACWPVNcAMGXxwR3XcwPDW11NCDlF1YCviKcbZ0kXo/C5QQnnmiy8ikMnvgZqlPmwBIHRYRzJYMOm9cpV6EnVrahcfD4sTJjnJSE5VZHMvRdCR1bv2YMMyuRIgv85xZhMeThwjqiIjJN+YOdYyv2kDhhedKoRcHbldxesls0jXuyDZqEQxleurccxUC4Bypppk8TXm+rXyeu2M6+i5RF8KTWKTYSMDbBOGvvs8/J4DOPcOdGv/Yt8TMHH0yhUIZTTNnKk5oNMmwcei1E4QWaLyE+0Obs4zDrq4ow8Nr4ihoAb4uyvWcV29zayrw0Jhomd7hSEwSmaCZ4adWHjGz3OS+OmFf4k588KtNWU8GJ9a9RGPrtfcy5JrBP5nR7yZPzAFwUTxLZO1bg3yz1DunT2YektpJfAQWO0+5ZTuoyC4dz2/IWsNZW0sfI5EE9AubOEA
+  template:
+    metadata:
+      name: wallabag
+      namespace: wallabag

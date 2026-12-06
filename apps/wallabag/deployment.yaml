@@ -1,0 +1,106 @@
+# wallabag (https://github.com/wallabag/docker), official image pinned to
+# 2.6.19 by multi-arch index digest. SQLite on the PVC. On first start (empty
+# DB file) the entrypoint runs `wallabag:install`; it does NOT run migrations
+# on later starts, so version bumps need a backup + manual
+# `doctrine:migrations:migrate` (see stateful-database-gitops-rollouts).
+# The image's entrypoint needs root (envsubst, chown, su nobody); php-fpm and
+# the app run as nobody (65534).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallabag
+  namespace: wallabag
+  labels:
+    app: wallabag
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wallabag
+  template:
+    metadata:
+      labels:
+        app: wallabag
+    spec:
+      initContainers:
+        - name: fix-perms
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - mkdir -p /pvc/data/db /pvc/images && chown -R 65534:65534 /pvc/data /pvc/images
+          volumeMounts:
+            - name: data
+              mountPath: /pvc
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      containers:
+        - name: wallabag
+          image: wallabag/wallabag:2.6.19@sha256:957dd984804462367132482c37d7bd1512cabe8a9503ec22e06efddc2872942b
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          env:
+            - name: SYMFONY__ENV__DATABASE_DRIVER
+              value: pdo_sqlite
+            - name: SYMFONY__ENV__DOMAIN_NAME
+              value: https://wallabag.erix-homelab.site
+            - name: SYMFONY__ENV__SERVER_NAME
+              value: "Erik's wallabag"
+            - name: SYMFONY__ENV__FOSUSER_REGISTRATION
+              value: "false"
+            - name: SYMFONY__ENV__FOSUSER_CONFIRMATION
+              value: "false"
+            - name: SYMFONY__ENV__LOCALE
+              value: en
+            - name: SYMFONY__ENV__SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: wallabag
+                  key: SYMFONY__ENV__SECRET
+          volumeMounts:
+            - name: data
+              mountPath: /var/www/wallabag/data
+              subPath: data
+            - name: data
+              mountPath: /var/www/wallabag/web/assets/images
+              subPath: images
+          startupProbe:
+            httpGet:
+              path: /api/info
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/info
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/info
+              port: http
+            periodSeconds: 60
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wallabag-data
