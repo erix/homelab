@@ -1,0 +1,16 @@
+# SQLite database (data/db/wallabag.sqlite) and downloaded article images on
+# local-path (RWO, node-local). Mounted via subPaths in the Deployment.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wallabag-data
+  namespace: wallabag
+  labels:
+    app: wallabag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

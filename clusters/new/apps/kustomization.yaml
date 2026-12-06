@@ -43,6 +43,7 @@ resources:
   - splitbot.yaml
   - watchlist-sync.yaml
   - wine-tracker.yaml
+  - wallabag.yaml
   - trading-dashboard.yaml
   - subscription-tracker.yaml
   - hello-confidence-website.yaml
