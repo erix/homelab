@@ -13,7 +13,7 @@ A Stremio super-addon that consolidates multiple addons and debrid services into
 
 ## Deployment Information
 
-- **Image**: `ghcr.io/viren070/aiostreams:v2.37.0@sha256:bcfd8580695a50c8f464578a0e25af065f3bd17eac35ed82a733a18342ca9718`
+- **Image**: `ghcr.io/viren070/aiostreams:v2.39.2@sha256:372af7fc6d6a9c548bd1af6ae4d91fe86727b86eb2912fa075716d1535394a4d`
 - **Updates**: Flux monitors patch releases in the `v2.37.x` line. Rollouts are manual so the image remains pinned to an immutable digest; minor and major upgrades require policy review.
 - **Port**: 3000
 - **URL**: https://aiostreams.erix-homelab.site
