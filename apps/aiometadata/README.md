@@ -4,7 +4,7 @@ A metadata aggregation service for Stremio that pulls content information from m
 
 ## Deployment Information
 
-- **Image**: `ghcr.io/cedya77/aiometadata:3.8.3@sha256:8a24bd90711e42a817baa20594cba3e08bbd340d859c6c5c9222be6f5f3eafd8` (upstream release `v3.8.3`)
+- **Image**: `ghcr.io/cedya77/aiometadata:4.3.2@sha256:8e0fc2ab30b14f7d19f8f18364b5b52ed1f6cb855661f17730db236534f40f0d` (upstream release `v4.3.2`)
 - **Redis**: `redis:8-alpine@sha256:0bf6577d7774e592b29d093e3ac9390eb91e13d72c21e506afce736de5e0eeb0` (AIOMetadata ≥3.x requires Redis 8+ for `HSETEX`)
 - **Port**: 3232
 - **URL**: https://aiometadata.erix-homelab.site

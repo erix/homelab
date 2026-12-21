@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: aiometadata
-        image: ghcr.io/cedya77/aiometadata:3.8.3@sha256:8a24bd90711e42a817baa20594cba3e08bbd340d859c6c5c9222be6f5f3eafd8
+        image: ghcr.io/cedya77/aiometadata:4.3.2@sha256:8e0fc2ab30b14f7d19f8f18364b5b52ed1f6cb855661f17730db236534f40f0d
         ports:
         - containerPort: 3232
           name: http
