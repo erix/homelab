@@ -26,7 +26,7 @@ spec:
     spec:
       containers:
         - name: shelfarr
-          image: ghcr.io/pedro-revez-silva/shelfarr:2026.11.09.1@sha256:295c122dcaa5a2bcf8a4e487c55957269bec947d63ad7352abc47a5430d81bde
+          image: ghcr.io/pedro-revez-silva/shelfarr:2026.12.14.1@sha256:ba29abde6743650dfc9b997a5a5a4812291bc4b1ac5ba3643d820c3244bf91d1
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
