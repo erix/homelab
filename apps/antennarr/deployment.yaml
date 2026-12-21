@@ -19,9 +19,9 @@ spec:
     spec:
       containers:
         - name: antennarr
-          # IPTV (Xtream) -> Plex virtual tuner. Beta; pinned by tag+digest, no image automation.
-          # Do not downgrade an upgraded /data directory (schema 8).
-          image: antennarr/antennarr:v1.0.0-beta.4@sha256:55f621f2a22e319de5c4c720528fcbd7a254be4a532af558f2e2741a03548c90
+          # IPTV (Xtream) -> Plex virtual tuner. Stable; pinned by tag+digest, no image automation.
+          # Do not downgrade an upgraded /data directory (schema 12).
+          image: antennarr/antennarr:v1.3.3@sha256:b26071460f9ce6cdaae819ea4be3e0e7c567f0610e0aee63c3e0580f83787a33
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
