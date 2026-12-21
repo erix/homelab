@@ -24,7 +24,7 @@ spec:
         # app user. setgid + group-write so files dropped over SMB stay
         # readable and removable by Grimmory.
         - name: prepare-dirs
-          image: docker.io/grimmory/grimmory:v3.5.0@sha256:bf6fe21c6e247597f7869664a440b5a34242e2d2940575cae39c17bfaa66dc0b
+          image: docker.io/grimmory/grimmory:v3.7.0@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -45,7 +45,7 @@ spec:
               memory: 64Mi
         # Upstream compose waits for a healthy MariaDB before starting.
         - name: wait-for-mariadb
-          image: docker.io/grimmory/grimmory:v3.5.0@sha256:bf6fe21c6e247597f7869664a440b5a34242e2d2940575cae39c17bfaa66dc0b
+          image: docker.io/grimmory/grimmory:v3.7.0@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -59,7 +59,7 @@ spec:
               memory: 64Mi
       containers:
         - name: grimmory
-          image: docker.io/grimmory/grimmory:v3.5.0@sha256:bf6fe21c6e247597f7869664a440b5a34242e2d2940575cae39c17bfaa66dc0b
+          image: docker.io/grimmory/grimmory:v3.7.0@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
           imagePullPolicy: IfNotPresent
           env:
             - name: USER_ID
