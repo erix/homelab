@@ -17,7 +17,6 @@ resources:
   - immich-image-policy.yaml
   - plex-new.yaml
   - plex-image-policy.yaml
-  - calibre.yaml
   - aiometadata.yaml
   - aiostreams.yaml
   - aiostreams-image-policy.yaml

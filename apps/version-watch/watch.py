@@ -38,7 +38,6 @@ APPS: list[dict[str, str]] = [
     {"app": "wine-tracker", "namespace": "wine-tracker", "kind": "deployments", "workload": "wine-tracker", "container": "wine-tracker", "repo": "xenofex7/ha-wine-tracker"},
     {"app": "antennarr", "namespace": "antennarr", "kind": "deployments", "workload": "antennarr", "container": "antennarr", "repo": "fxPPC/Antennarr"},
     {"app": "threadfin", "namespace": "threadfin", "kind": "deployments", "workload": "threadfin", "container": "threadfin", "repo": "Threadfin/Threadfin"},
-    {"app": "calibre", "namespace": "default", "kind": "deployments", "workload": "calibre", "container": "calibre", "repo": "kovidgoyal/calibre"},
 ]
 
 
