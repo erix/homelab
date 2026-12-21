@@ -50,6 +50,7 @@ resources:
   - hello-confidence-tunnel.yaml
   # Monitoring
   - alerts.yaml
+  - version-watch.yaml
   # External Service Ingresses (TrueNAS + Kaiburg)
   - truenas-paperless-ingress.yaml
   - truenas-jackettio-ingress.yaml
