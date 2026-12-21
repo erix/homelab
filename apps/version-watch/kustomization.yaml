@@ -4,7 +4,7 @@ namespace: version-watch
 resources:
   - namespace.yaml
   - rbac.yaml
-  - sealed-secret.yaml
+  - version-watch-sealed.yaml
   - cronjob.yaml
 configMapGenerator:
   - name: version-watch-script
