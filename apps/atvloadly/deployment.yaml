@@ -34,8 +34,8 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: atvloadly
-          # Same version as the Mac Mini install (v0.6.3); migration only.
-          image: bitxeno/atvloadly:v0.6.3@sha256:aa485e61b620cf38d4f63300c7608187eddc8eff03dc3d840c7c554a70c66064
+          # v0.9.3 fixes the Apple login 403 (plumesign bump); entrypoint still honours SERVICE_PORT.
+          image: bitxeno/atvloadly:v0.9.3@sha256:b1d4622bada92bef7dd4097728e921338f36139e306fd489ead02a038c73bde8
           imagePullPolicy: IfNotPresent
           env:
             - name: SERVICE_PORT
@@ -72,7 +72,7 @@ spec:
             - name: avahi
               mountPath: /var/run/avahi-daemon
         - name: avahi
-          image: bitxeno/atvloadly:v0.6.3@sha256:aa485e61b620cf38d4f63300c7608187eddc8eff03dc3d840c7c554a70c66064
+          image: bitxeno/atvloadly:v0.9.3@sha256:b1d4622bada92bef7dd4097728e921338f36139e306fd489ead02a038c73bde8
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:
