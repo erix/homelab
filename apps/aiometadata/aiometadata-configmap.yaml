@@ -6,6 +6,8 @@ metadata:
 data:
   PORT: "3232"
   HOST_NAME: "aiometadata.erix-homelab.site"
+  # AIOStreams is reached via its LAN ingress IP; allow it past the private-network outbound guard.
+  OUTBOUND_ALLOWED_PRIVATE_HOSTS: "aiostreams.erix-homelab.site"
   NODE_ENV: "production"
   LOG_LEVEL: "info"
   DATABASE_URI: "sqlite://addon/data/db.sqlite"
