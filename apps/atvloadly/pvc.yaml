@@ -1,0 +1,16 @@
+# atvloadly state migrated from the Mac Mini Colima "atv" volume atvloadly-data:
+# SQLite app.db, settings, the IPA, the Apple TV pairing files and the Apple
+# account session under PlumeImpactor/. SQLite stays on node-local storage.
+# Pre-migration backup: TrueNAS /mnt/tank/backups/atvloadly/.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: atvloadly-data
+  namespace: atvloadly
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
