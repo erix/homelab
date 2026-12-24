@@ -1,0 +1,29 @@
+# LAN/Tailscale only: resolves via the pihole *.erix-homelab.site wildcard to
+# the Traefik VIP. Not published through the Cloudflare tunnel.
+# atvloadly has no login of its own, so it must stay off the public tunnel.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: atvloadly
+  namespace: atvloadly
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - atvloadly.erix-homelab.site
+      secretName: atvloadly-tls
+  rules:
+    - host: atvloadly.erix-homelab.site
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: atvloadly
+                port:
+                  number: 5533

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: atvloadly
+  namespace: atvloadly
+  labels:
+    app: atvloadly
+spec:
+  type: ClusterIP
+  selector:
+    app: atvloadly
+  ports:
+    - name: http
+      port: 5533
+      targetPort: http

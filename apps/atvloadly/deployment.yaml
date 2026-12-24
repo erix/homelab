@@ -1,0 +1,115 @@
+# atvloadly (https://github.com/bitxeno/atvloadly): re-signs and refreshes
+# sideloaded Apple TV IPAs. Migrated from the Mac Mini Colima "atv" VM.
+#
+# Discovery of the Apple TV uses Avahi over D-Bus. node-01 has no Avahi, so
+# the avahi sidecar (same image, which ships avahi-daemon and dbus-daemon)
+# runs its own D-Bus system bus and Avahi, sharing the sockets with the app
+# through emptyDir volumes.
+#
+# hostNetwork lets Avahi join mDNS multicast on the node's LAN interface
+# (192.168.11.21); the UniFi gateway (192.168.11.1) reflects mDNS between
+# 192.168.11.0/24 and 192.168.1.0/24, where the Apple TV (192.168.1.180)
+# lives. SERVICE_PORT=5533 keeps it off port 80, which Traefik's
+# LoadBalancer uses on the node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atvloadly
+  namespace: atvloadly
+  labels:
+    app: atvloadly
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: atvloadly
+  template:
+    metadata:
+      labels:
+        app: atvloadly
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: atvloadly
+          # Same version as the Mac Mini install (v0.6.3); migration only.
+          image: bitxeno/atvloadly:v0.6.3@sha256:aa485e61b620cf38d4f63300c7608187eddc8eff03dc3d840c7c554a70c66064
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SERVICE_PORT
+              value: "5533"
+            - name: TZ
+              value: Europe/Berlin
+          ports:
+            - name: http
+              containerPort: 5533
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 60
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: dbus
+              mountPath: /var/run/dbus
+            - name: avahi
+              mountPath: /var/run/avahi-daemon
+        - name: avahi
+          image: bitxeno/atvloadly:v0.6.3@sha256:aa485e61b620cf38d4f63300c7608187eddc8eff03dc3d840c7c554a70c66064
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              mkdir -p /run/dbus /var/run/avahi-daemon
+              rm -f /run/dbus/pid /var/run/avahi-daemon/pid
+              dbus-daemon --system --nofork --nopidfile &
+              dbus_pid=$!
+              i=0
+              while [ ! -S /run/dbus/system_bus_socket ] && [ "$i" -lt 50 ]; do
+                i=$((i + 1)); sleep 0.2
+              done
+              avahi-daemon --no-drop-root --no-chroot &
+              avahi_pid=$!
+              # Exit if either daemon dies so the container restarts.
+              while kill -0 "$dbus_pid" 2>/dev/null && kill -0 "$avahi_pid" 2>/dev/null; do
+                sleep 5
+              done
+              echo "dbus or avahi exited" >&2
+              exit 1
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: dbus
+              mountPath: /run/dbus
+            - name: avahi
+              mountPath: /var/run/avahi-daemon
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: atvloadly-data
+        - name: dbus
+          emptyDir: {}
+        - name: avahi
+          emptyDir: {}
