@@ -37,6 +37,23 @@ spec:
           # v0.9.3 fixes the Apple login 403 (plumesign bump); entrypoint still honours SERVICE_PORT.
           image: bitxeno/atvloadly:v0.9.3@sha256:b1d4622bada92bef7dd4097728e921338f36139e306fd489ead02a038c73bde8
           imagePullPolicy: IfNotPresent
+          # v0.9.3 checks Avahi once at startup and disables mDNS discovery for
+          # good if it is not reachable yet. Both containers start together, so
+          # wait until the avahi sidecar answers on the shared D-Bus before
+          # starting the server (v0.6.3 retried by itself).
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              i=0
+              until dbus-send --system --print-reply --dest=org.freedesktop.Avahi / org.freedesktop.Avahi.Server.GetAPIVersion >/dev/null 2>&1; do
+                i=$((i + 1))
+                if [ "$i" -ge 120 ]; then
+                  echo "avahi not reachable after 60s, starting anyway" >&2
+                  break
+                fi
+                sleep 0.5
+              done
+              exec /entrypoint.sh
           env:
             - name: SERVICE_PORT
               value: "5533"
