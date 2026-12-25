@@ -21,7 +21,7 @@ spec:
       - name: openposterdb
         # Pinned release; no image automation (upstream warns of breaking
         # schema/cache changes between releases).
-        image: ghcr.io/pnrxa/openposterdb:v1.4.3@sha256:02328a6eb5cdaed9492b8fbd828af93d122d3f1fe40313e15a92bcb815d17105
+        image: ghcr.io/pnrxa/openposterdb:v1.9.0@sha256:c6d0925f77d5bb22097bd5926f268dcfb5ff02aa5bba3f9e6b52b9abe97ba8c4
         ports:
         - containerPort: 3000
           name: http
