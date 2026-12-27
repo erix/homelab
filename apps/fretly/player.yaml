@@ -11,7 +11,7 @@ spec:
       app: fretly
   template:
     metadata:
-      annotations: {fretly.build: 340efe4bff0c504f2ee6de5724258c40c7f25b26fa76ff2acfcd7d149bbcb57f}
+      annotations: {fretly.build: 810d8e3c1cb5c966dfea1b4c5171343976968e1e6895808b4c637fe09bdfe6a2}
       labels:
         app: fretly
     spec:
@@ -68,23 +68,40 @@ spec:
             - {name: library, mountPath: /library, subPath: library}
             - {name: library, mountPath: /private, subPath: auth}
             - {name: library, mountPath: /data/runtime-v03, subPath: runtime-v03, readOnly: true}
+            - {name: ocr, mountPath: /ocr, readOnly: true}
             - {name: app, mountPath: /app, readOnly: true}
             - {name: connection, mountPath: /run/connection, readOnly: true}
             - name: tmp
               mountPath: /tmp
       volumes:
+        - name: ocr
+          projected:
+            sources:
+            - configMap: {name: fretly-ocr-8b30557a9f73}
+            - configMap: {name: fretly-ocr-92e2d8a3bd79}
+            - configMap: {name: fretly-ocr-325f39606035}
+            - configMap: {name: fretly-ocr-b0835084bdc7}
+            - configMap: {name: fretly-ocr-223d0dba02c1}
+            - configMap: {name: fretly-ocr-c6bfb3978909}
+            - configMap: {name: fretly-ocr-149a6d83edf3}
+            - configMap: {name: fretly-ocr-8c5788bdcc42}
+            - configMap: {name: fretly-ocr-b186bad47457}
+            - configMap: {name: fretly-ocr-f37c05d1ff2d}
+            - configMap: {name: fretly-ocr-6dcb4629c717}
+            - configMap: {name: fretly-ocr-a50d63e5dfe2}
         - name: app
           configMap:
-            name: fretly-web-340efe4bff0c
+            name: fretly-web-810d8e3c1cb5
             items:
               - {key: app.py, path: app.py}
+              - {key: references.py, path: references.py}
               - {key: analysis.py, path: analysis.py}
               - {key: plan.py, path: plan.py}
               - {key: practice.py, path: practice.py}
               - {key: stems.py, path: stems.py}
               - {key: import_songbook.py, path: import_songbook.py}
-              - {key: index-C4GH-9sw.css, path: web/dist/assets/index-C4GH-9sw.css}
-              - {key: index-DZvgJIwy.js, path: web/dist/assets/index-DZvgJIwy.js}
+              - {key: index-BOFPCf9t.css, path: web/dist/assets/index-BOFPCf9t.css}
+              - {key: index-DYPJRT2Z.js, path: web/dist/assets/index-DYPJRT2Z.js}
               - {key: index.html, path: web/dist/index.html}
         - name: connection
           secret: {secretName: fretly-connection, defaultMode: 288}
