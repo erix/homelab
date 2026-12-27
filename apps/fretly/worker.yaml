@@ -55,6 +55,6 @@ spec:
         - name: library
           persistentVolumeClaim: {claimName: library}
         - name: code
-          configMap: {name: fretly-audio-969c241ae4e4}
+          configMap: {name: fretly-audio-77cf0528d426}
         - name: tmp
           emptyDir: {sizeLimit: 256Mi}
