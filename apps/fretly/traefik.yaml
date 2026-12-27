@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: traefik-to-player
+  namespace: fretly
+spec:
+  podSelector:
+    matchLabels: {app: fretly}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik, app.kubernetes.io/instance: traefik-kube-system}
+      ports: [{protocol: TCP, port: 8000}]
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: home-only
+  namespace: fretly
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.1.0/24
+      - 192.168.11.0/24
+      - 10.42.0.1/32
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: fretly
+  namespace: fretly
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`fretly.erix-homelab.site`)
+      kind: Rule
+      middlewares: [{name: home-only}]
+      services: [{name: fretly, port: 80}]
+  tls: {}

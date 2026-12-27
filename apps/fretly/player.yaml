@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fretly
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: fretly
+  template:
+    metadata:
+      annotations: {fretly.build: a5634303da7845b065dc7d797f04dd2dcca7111b590e243e80708f9358dbe03d}
+      labels:
+        app: fretly
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: fretly
+          image: docker.io/library/python@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+          workingDir: /app
+          command: ["/data/runtime-v03/bin/python","-Bu","-m","uvicorn","app:app","--host","0.0.0.0","--port","8000","--no-access-log","--no-proxy-headers"]
+          env:
+            - {name: FRETLY_DATA, value: /library}
+            - {name: FRETLY_AUTH, value: /private}
+            - {name: FRETLY_ORIGIN, value: "http://127.0.0.1:48777"}
+            - {name: FRETLY_LAN, value: "https://fretly.erix-homelab.site"}
+            - {name: FRETLY_CPU, value: "yes"}
+            - {name: OPENBLAS_NUM_THREADS, value: "1"}
+            - {name: HOME, value: /tmp}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 25
+            periodSeconds: 15
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1536Mi
+          volumeMounts:
+            - {name: library, mountPath: /library, subPath: library}
+            - {name: library, mountPath: /private, subPath: auth}
+            - {name: library, mountPath: /data/runtime-v03, subPath: runtime-v03, readOnly: true}
+            - {name: app, mountPath: /app, readOnly: true}
+            - {name: connection, mountPath: /run/connection, readOnly: true}
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: app
+          configMap:
+            name: fretly-web
+            items:
+              - {key: app.py, path: app.py}
+              - {key: devices.py, path: devices.py}
+              - {key: analysis.py, path: analysis.py}
+              - {key: plan.py, path: plan.py}
+              - {key: practice.py, path: practice.py}
+              - {key: stems.py, path: stems.py}
+              - {key: import_songbook.py, path: import_songbook.py}
+              - {key: index-41OXyHxE.js, path: web/dist/assets/index-41OXyHxE.js}
+              - {key: index-CGaBfUbs.css, path: web/dist/assets/index-CGaBfUbs.css}
+              - {key: index.html, path: web/dist/index.html}
+        - name: connection
+          secret: {secretName: fretly-connection, defaultMode: 288}
+        - name: library
+          persistentVolumeClaim:
+            claimName: library
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fretly
+spec:
+  type: ClusterIP
+  selector:
+    app: fretly
+  ports:
+    - port: 80
+      targetPort: http

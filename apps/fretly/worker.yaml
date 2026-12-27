@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audio
+  namespace: fretly
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: fretly-audio}}
+  template:
+    metadata:
+      labels: {app: fretly-audio}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: folders
+          image: docker.io/library/python@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+          command: ["sh","-ec","test -e /volume/runtime-v03/ready && mkdir -p -m 700 /volume/library /volume/auth"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: library, mountPath: /volume}
+      containers:
+        - name: audio
+          image: docker.io/library/python@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+          workingDir: /app
+          command: ["/data/runtime-v03/bin/python","-Bu","stems.py"]
+          env:
+            - {name: FRETLY_DATA, value: /library}
+            - {name: TORCH_HOME, value: /models}
+            - {name: HOME, value: /tmp}
+            - {name: OPENBLAS_NUM_THREADS, value: "1"}
+            - {name: OMP_NUM_THREADS, value: "3"}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: "2", memory: 2Gi}
+            limits: {cpu: "4", memory: 8Gi}
+          volumeMounts:
+            - {name: library, mountPath: /library, subPath: library}
+            - {name: library, mountPath: /models, subPath: models, readOnly: true}
+            - {name: library, mountPath: /data/runtime-v03, subPath: runtime-v03, readOnly: true}
+            - {name: code, mountPath: /app, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: library
+          persistentVolumeClaim: {claimName: library}
+        - name: code
+          configMap: {name: fretly-audio}
+        - name: tmp
+          emptyDir: {sizeLimit: 256Mi}
