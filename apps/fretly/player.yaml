@@ -11,7 +11,7 @@ spec:
       app: fretly
   template:
     metadata:
-      annotations: {fretly.build: c849476e325b095d68f763a16a7f852f45a6244f564152d7458bec3de9210485}
+      annotations: {fretly.build: 340efe4bff0c504f2ee6de5724258c40c7f25b26fa76ff2acfcd7d149bbcb57f}
       labels:
         app: fretly
     spec:
@@ -75,7 +75,7 @@ spec:
       volumes:
         - name: app
           configMap:
-            name: fretly-web-c849476e325b
+            name: fretly-web-340efe4bff0c
             items:
               - {key: app.py, path: app.py}
               - {key: analysis.py, path: analysis.py}
@@ -83,8 +83,8 @@ spec:
               - {key: practice.py, path: practice.py}
               - {key: stems.py, path: stems.py}
               - {key: import_songbook.py, path: import_songbook.py}
-              - {key: index-CGaBfUbs.css, path: web/dist/assets/index-CGaBfUbs.css}
-              - {key: index-RgjLg-OV.js, path: web/dist/assets/index-RgjLg-OV.js}
+              - {key: index-C4GH-9sw.css, path: web/dist/assets/index-C4GH-9sw.css}
+              - {key: index-DZvgJIwy.js, path: web/dist/assets/index-DZvgJIwy.js}
               - {key: index.html, path: web/dist/index.html}
         - name: connection
           secret: {secretName: fretly-connection, defaultMode: 288}
